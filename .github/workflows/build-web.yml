@@ -35,6 +35,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bison ninja-build python3 autoconf automake libtool
 
+      # CMake 4.5 tightened source_group(TREE ...) validation, which breaks
+      # Boost.Locale 1.88.0 in the pinned vcpkg baseline.
+      - name: Pin compatible CMake
+        run: |
+          python3 -m venv "$RUNNER_TEMP/krkr-cmake"
+          "$RUNNER_TEMP/krkr-cmake/bin/python" -m pip install --disable-pip-version-check cmake==3.31.6
+          "$RUNNER_TEMP/krkr-cmake/bin/cmake" --version
+          echo "$RUNNER_TEMP/krkr-cmake/bin" >> "$GITHUB_PATH"
+
       - name: Cache Emscripten SDK
         uses: actions/cache@v4
         id: emsdk-cache
